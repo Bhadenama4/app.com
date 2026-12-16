@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#031a11" />
+<title>Bhadenama Nameplate Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js"></script>
+<style>
+  :root{
+    --green:#0b5d3b;--green-d:#031a11;--orange:#f47b20;--orange-l:#ffa24d;
+    --gold:#d4a62a;--gold-l:#f6dc7a;--gold-d:#8a6410;--navy:#10214b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%}
+  body{
+    font-family:Poppins,system-ui,sans-serif;color:#eef5f0;min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(700px 480px at 85% 0%,rgba(244,123,32,.22),transparent 60%),
+      radial-gradient(800px 600px at 0% 100%,rgba(212,166,42,.14),transparent 60%),
+      radial-gradient(900px 700px at 20% 0%,rgba(20,128,79,.45),transparent 60%),
+      linear-gradient(160deg,#052b1c,#031a11 60%,#020f09);
+    background-attachment:fixed;position:relative;overflow-x:hidden;
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(rgba(246,220,122,.14) 1px,transparent 1px);background-size:26px 26px;
+    -webkit-mask-image:radial-gradient(circle at 50% 40%,#000 20%,transparent 75%);mask-image:radial-gradient(circle at 50% 40%,#000 20%,transparent 75%)}
+  .orb{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;opacity:.5;animation:float 12s ease-in-out infinite}
+  .orb.a{width:280px;height:280px;background:rgba(244,123,32,.35);top:-60px;right:-60px}
+  .orb.b{width:320px;height:320px;background:rgba(212,166,42,.22);bottom:-100px;left:-80px;animation-delay:-5s}
+  @keyframes float{50%{transform:translateY(26px) scale(1.06)}}
+
+  .shell{position:relative;z-index:1;width:100%;max-width:480px;animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(26px)}}
+  .card{
+    position:relative;border-radius:30px;padding:78px 28px 28px;border:1.5px solid transparent;
+    background:
+      linear-gradient(180deg,rgba(10,46,32,.92),rgba(5,28,19,.94)) padding-box,
+      linear-gradient(140deg,var(--gold-l),var(--gold-d) 30%,var(--gold) 55%,var(--gold-l) 80%,var(--gold-d)) border-box;
+    box-shadow:0 40px 80px -20px rgba(0,0,0,.7),0 0 70px -10px rgba(212,166,42,.25);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  }
+  .medal{
+    position:absolute;left:50%;top:-52px;transform:translateX(-50%);width:108px;height:108px;border-radius:50%;padding:5px;
+    background:conic-gradient(from 200deg,#8a6410,#f6dc7a,#c99a22,#fff0a0,#b88a1c,#f2d56e,#8a6410);
+    box-shadow:0 16px 34px rgba(0,0,0,.55),0 0 0 6px rgba(3,26,17,.9);
+  }
+  .medal .in{width:100%;height:100%;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;font-size:40px}
+  .medal img{width:100%;height:100%;object-fit:contain}
+  .title{text-align:center;font-family:'Playfair Display',serif;font-size:25px;font-weight:700;line-height:1.25;
+    background:linear-gradient(180deg,#fff3c2,var(--gold-l) 45%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{text-align:center;font-size:13.5px;color:#9fb8aa;margin:8px 0 4px}
+  .rule{height:1px;margin:18px 0 2px;background:linear-gradient(90deg,transparent,rgba(246,220,122,.5),transparent)}
+
+  .field{margin-top:16px}
+  .field label{display:flex;justify-content:space-between;font-weight:600;font-size:12.5px;letter-spacing:.4px;margin-bottom:8px;color:#dbe9e0}
+  .field label small{font-weight:500;color:#7f9a8b}
+  .inp{position:relative}
+  .inp span{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:17px;opacity:.85;pointer-events:none}
+  .inp input{width:100%;height:58px;padding:0 16px 0 48px;font:inherit;font-size:16px;font-weight:500;color:#fff;
+    background:rgba(255,255,255,.06);border:1.5px solid rgba(246,220,122,.22);border-radius:16px;transition:.25s}
+  .inp input::placeholder{color:#7f9a8b;font-weight:400}
+  .inp input:hover{border-color:rgba(246,220,122,.45)}
+  .inp input:focus{outline:none;border-color:var(--gold-l);background:rgba(255,255,255,.1);box-shadow:0 0 0 5px rgba(246,220,122,.14)}
+  .inp input.bad{border-color:#ff6b6b;background:rgba(255,107,107,.08)}
+  .err{color:#ff9a9a;font-size:12px;min-height:18px;margin-top:6px;font-weight:500}
+
+  button{font:inherit;font-weight:700;border:0;border-radius:16px;height:60px;padding:0 20px;cursor:pointer;transition:.25s;width:100%;
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:16px;touch-action:manipulation}
+  button:disabled{opacity:.7;cursor:not-allowed}
+  .primary{margin-top:8px;color:#fff;letter-spacing:.4px;position:relative;overflow:hidden;
+    background:linear-gradient(180deg,var(--orange-l),var(--orange) 55%,#d9600a);
+    box-shadow:0 16px 30px -10px rgba(244,123,32,.8),0 1px 0 rgba(255,255,255,.55) inset}
+  .primary::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;transform:skewX(-20deg);
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 3.2s ease-in-out infinite}
+  @keyframes shine{0%,55%{left:-60%}100%{left:140%}}
+  .primary:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 20px 34px -10px rgba(244,123,32,.9)}
+  .primary:not(:disabled):active{transform:scale(.98)}
+  .ghost{margin-top:10px;height:50px;font-size:14px;background:transparent;color:#cfe0d5;border:1.5px solid rgba(246,220,122,.28)}
+  .ghost:hover{background:rgba(246,220,122,.08);border-color:rgba(246,220,122,.5)}
+  .spin{width:20px;height:20px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+
+  .done{margin-top:20px;padding:18px;border-radius:18px;text-align:center;animation:up .4s;
+    background:linear-gradient(180deg,rgba(47,194,124,.16),rgba(47,194,124,.06));border:1px solid rgba(47,194,124,.4)}
+  @keyframes up{from{opacity:0;transform:translateY(10px)}}
+  .done .ck{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:22px;
+    background:linear-gradient(135deg,#3fdc8b,#0b6b3a);box-shadow:0 8px 20px rgba(47,194,124,.45)}
+  .done b{display:block;color:#d9f7e5;font-size:15px}
+  .done p{font-size:12.5px;color:#8fc4a5;margin-top:4px;word-break:break-all}
+  .done button{height:46px;margin-top:14px;font-size:14px;color:#3d2a02;background:linear-gradient(180deg,var(--gold-l),var(--gold))}
+  .warn{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(246,220,122,.1);border:1px solid rgba(246,220,122,.35);color:#f3e2a0;font-size:12.5px;line-height:1.5}
+
+  .trust{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:22px;font-size:11.5px;color:#7f9a8b}
+  .trust span::before{content:"✦";color:var(--gold);margin-right:6px}
+  .foot{text-align:center;margin-top:18px;font-size:11.5px;color:#60796b;letter-spacing:.5px}
+
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:50;
+    padding:14px 22px;border-radius:14px;color:#fff;font-weight:600;font-size:14px;max-width:92vw;text-align:center;
+    box-shadow:0 14px 34px rgba(0,0,0,.5);animation:in .3s;border:1px solid rgba(255,255,255,.15)}
+  .toast.ok{background:linear-gradient(135deg,#14804f,#0a4a31)}
+  .toast.no{background:linear-gradient(135deg,#e04848,#9d1717)}
+  @keyframes in{from{transform:translate(-50%,20px);opacity:0}}
+  @media(max-width:420px){.card{padding:76px 20px 22px;border-radius:26px}.title{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef, useEffect } = React;
+const W = 2400, H = 900;
+const LOGO_SRC = 'logo.png';
+const FONT = 'Poppins, "Arial Black", sans-serif';
+
+/* ---- plate layout (measured from reference) ---- */
+const FX = 40, FY = 40, FW = W - 80, FH = H - 80;
+const GREEN_END = 840, SEP_X = 840, SEP_W = 34;
+const LOGO_C = { x: 440, y: 450, R: 330, ring: 26 };
+const NAME_MAX_SIZE = 190;
+const NAME_COLOR = '#0b1a3d';
+
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+const lin = (c, x0, y0, x1, y1, stops) => {
+  const g = c.createLinearGradient(x0, y0, x1, y1);
+  stops.forEach(([o, col]) => g.addColorStop(o, col)); return g;
+};
+const fitText = (c, text, maxW, maxSize, minSize = 40) => {
+  let s = maxSize;
+  while (s > minSize) { c.font = `800 ${s}px ${FONT}`; if (c.measureText(text).width <= maxW) break; s -= 4; }
+  return s;
+};
+
+function drawPlate(canvas, name, phone, logoImg) {
+  const c = canvas.getContext('2d');
+  canvas.width = W; canvas.height = H;
+  c.clearRect(0, 0, W, H);
+  c.textBaseline = 'middle';
+
+  const frameStops = [[0,'#fbeaa6'],[.08,'#d4a62a'],[.2,'#b88a1c'],[.42,'#8a6410'],[.52,'#b48a22'],[.66,'#f2d56e'],[.78,'#c99a22'],[.9,'#d9ae35'],[1,'#fbeaa6']];
+  rr(c, 0, 0, W, H, 92); c.fillStyle = lin(c, 0, 0, W, 0, frameStops); c.fill();
+  rr(c, 26, 26, W - 52, H - 52, 66); c.fillStyle = '#7a5410'; c.fill();
+  rr(c, FX, FY, FW, FH, 52); c.fillStyle = '#000'; c.fill();
+
+  c.save(); rr(c, FX, FY, FW, FH, 52); c.clip();
+  c.fillStyle = lin(c, 0, FY, 0, FY + FH, [[0,'#58a784'],[.2,'#2f8760'],[.5,'#0e6a43'],[.8,'#0a4d31'],[1,'#07391f']]);
+  c.fillRect(FX, FY, GREEN_END - FX, FH);
+  c.fillStyle = lin(c, 0, FY, 0, FY + FH, [[0,'#ffc78f'],[.25,'#f9a45c'],[.55,'#f07a22'],[1,'#d65c0b']]);
+  c.fillRect(GREEN_END, FY, FX + FW - GREEN_END, FH);
+  c.fillStyle = lin(c, SEP_X, 0, SEP_X + SEP_W, 0, [[0,'#8a6410'],[.2,'#e9c451'],[.45,'#fff0a0'],[.7,'#c99a22'],[1,'#8a6410']]);
+  c.fillRect(SEP_X, FY, SEP_W, FH);
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(SEP_X - 3, FY, 3, FH);
+  c.restore();
+
+  const { x: lx, y: ly, R, ring } = LOGO_C;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 30; c.shadowOffsetY = 12;
+  c.beginPath(); c.arc(lx, ly, R, 0, Math.PI * 2); c.fillStyle = '#c9a02a'; c.fill(); c.restore();
+  let ringFill;
+  if (c.createConicGradient) {
+    ringFill = c.createConicGradient(-Math.PI / 2, lx, ly);
+    [[0,'#8a6410'],[.12,'#c99a22'],[.25,'#f2d56e'],[.4,'#c4961f'],[.55,'#e9c451'],[.68,'#b88a1c'],[.8,'#d4a62a'],[.9,'#f0d36a'],[1,'#8a6410']]
+      .forEach(([o, col]) => ringFill.addColorStop(o, col));
+  } else ringFill = lin(c, lx - R, ly - R, lx + R, ly + R, [[0,'#f2d56e'],[.5,'#8a6410'],[1,'#e9c451']]);
+  c.beginPath(); c.arc(lx, ly, R, 0, Math.PI * 2); c.fillStyle = ringFill; c.fill();
+  const IR = R - ring;
+  c.beginPath(); c.arc(lx, ly, IR, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill();
+  c.save(); c.beginPath(); c.arc(lx, ly, IR, 0, Math.PI * 2); c.clip();
+  if (logoImg) {
+    c.imageSmoothingQuality = 'high';
+    const dw = IR * 2, dh = dw * logoImg.height / logoImg.width;
+    c.drawImage(logoImg, lx - dw / 2, ly - dh / 2, dw, dh);
+  } else {
+    c.fillStyle = '#4c7a2c'; c.font = `800 78px ${FONT}`; c.textAlign = 'center'; c.fillText('BHADENAMA', lx, ly);
+  }
+  c.restore();
+  c.beginPath(); c.arc(lx, ly, IR, 0, Math.PI * 2); c.lineWidth = 2; c.strokeStyle = 'rgba(120,80,0,.35)'; c.stroke();
+
+  // owner name: dark, bold, clear
+  const nx = 1620, ny = 290, maxW = 1380;
+  if ('letterSpacing' in c) c.letterSpacing = '-2px';
+  const size = fitText(c, name, maxW, NAME_MAX_SIZE);
+  c.font = `800 ${size}px ${FONT}`; c.textAlign = 'center'; c.lineJoin = 'round';
+  c.fillStyle = 'rgba(255,236,205,.85)'; c.fillText(name, nx + 3, ny + 6);
+  c.fillStyle = NAME_COLOR; c.fillText(name, nx, ny);
+  if ('letterSpacing' in c) c.letterSpacing = '0px';
+
+  // phone panel
+  const px = 948, py = 528, pw = 1344, ph = 264;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 22; c.shadowOffsetY = 10;
+  rr(c, px, py, pw, ph, 72); c.fillStyle = '#e6e8ee'; c.fill(); c.restore();
+  rr(c, px, py, pw, ph, 72);
+  c.fillStyle = lin(c, 0, py, 0, py + ph, [[0,'#fbfbfd'],[.5,'#eceef3'],[1,'#cdd1da']]); c.fill();
+  c.lineWidth = 6; c.strokeStyle = '#b4bac6'; c.stroke();
+
+  const bx = 1100, by = 660, br = 96;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 14; c.shadowOffsetY = 5;
+  c.beginPath(); c.arc(bx, by, br, 0, Math.PI * 2); c.fillStyle = '#d4a62a'; c.fill(); c.restore();
+  const g = c.createRadialGradient(bx - 30, by - 40, 6, bx, by, br);
+  g.addColorStop(0, '#2fc27c'); g.addColorStop(.55, '#14905b'); g.addColorStop(1, '#075232');
+  c.beginPath(); c.arc(bx, by, br - 6, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+  c.save(); c.translate(bx, by); c.rotate(-Math.PI / 4);
+  c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 8; c.shadowOffsetY = 4;
+  rr(c, -24, -78, 48, 156, 24); c.fillStyle = '#fff'; c.fill(); c.restore();
+
+  c.fillStyle = '#ee7a22'; c.fillRect(1235, 575, 10, 170);
+
+  const mx = 1285, mw = 2250 - 1285;
+  if ('letterSpacing' in c) c.letterSpacing = '-2px';
+  const ps = fitText(c, phone, mw, 176);
+  c.font = `800 ${ps}px ${FONT}`; c.textAlign = 'center';
+  c.save(); c.shadowColor = 'rgba(255,255,255,.9)'; c.shadowOffsetY = 3; c.shadowBlur = 0;
+  c.fillStyle = '#10214b'; c.fillText(phone, mx + mw / 2, 648); c.restore();
+  if ('letterSpacing' in c) c.letterSpacing = '0px';
+}
+
+/* ---------- App ---------- */
+function App() {
+  const toastT = useRef(null);
+  const blobRef = useRef(null);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [errs, setErrs] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(null);
+  const [toast, setToast] = useState(null);
+  const [logo, setLogo] = useState(null);
+  const [logoState, setLogoState] = useState('loading');
+
+  const notify = (msg, type = 'ok') => {
+    setToast({ msg, type }); clearTimeout(toastT.current);
+    toastT.current = setTimeout(() => setToast(null), 3200);
+  };
+
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => { setLogo(img); setLogoState('ok'); };
+    img.onerror = () => setLogoState('missing');
+    img.src = LOGO_SRC;
+  }, []);
+
+  const validate = (n = name, p = phone) => {
+    const e = {};
+    if (!n.trim()) e.name = 'Owner name is required';
+    else if (n.length > 30) e.name = 'Maximum 30 characters';
+    if (!p) e.phone = 'Mobile number is required';
+    else if (!/^[6-9]\d{9}$/.test(p)) e.phone = 'Enter a valid 10-digit Indian number (starts with 6–9)';
+    setErrs(e); return Object.keys(e).length === 0;
+  };
+
+  const saveBlob = (blob, file) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = file;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  };
+
+  const generate = async () => {
+    if (loading) return;
+    if (!validate()) { notify('Please fix the highlighted fields', 'no'); return; }
+    setLoading(true); setDone(null);
+    try {
+      try { await document.fonts.load('800 100px Poppins'); } catch (e) {}
+      const n = name.trim().replace(/\s+/g, ' ');
+      const cv = document.createElement('canvas');   // off-screen, never shown
+      drawPlate(cv, n, phone, logo);
+      const blob = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
+      const file = `Bhadenama_${n.replace(/[^\p{L}\p{N}]+/gu, '_')}.png`;
+      blobRef.current = { blob, file };
+      saveBlob(blob, file);
+      setDone({ file });
+      notify('Nameplate downloaded ✓');
+    } catch (e) {
+      notify('Download blocked. Run via a local server or hosting (not file://).', 'no');
+    }
+    setLoading(false);
+  };
+
+  const again = () => blobRef.current && saveBlob(blobRef.current.blob, blobRef.current.file);
+  const reset = () => { setName(''); setPhone(''); setErrs({}); setDone(null); blobRef.current = null; };
+
+  return (
+    <>
+      <div className="shell">
+        <section className="card">
+          <div className="medal"><div className="in">{logoState === 'ok' ? <img src={LOGO_SRC} alt="Bhadenama" /> : '🏠'}</div></div>
+
+          <h1 className="title">Create Your Bhadenama Nameplate</h1>
+          <p className="sub">Personalize your rental property owner nameplate in seconds.</p>
+          <div className="rule" />
+
+          <div className="field">
+            <label>Owner Full Name <small>{name.length}/30</small></label>
+            <div className="inp"><span>👤</span>
+              <input type="text" autoComplete="name" enterKeyHint="next" className={errs.name ? 'bad' : ''} maxLength={30}
+                placeholder="Enter owner full name" value={name}
+                onChange={e => { setName(e.target.value); if (errs.name) validate(e.target.value, phone); }} />
+            </div>
+            <div className="err">{errs.name}</div>
+          </div>
+
+          <div className="field" style={{ marginTop: 2 }}>
+            <label>Owner Mobile Number <small>{phone.length}/10</small></label>
+            <div className="inp"><span>📱</span>
+              <input type="tel" inputMode="numeric" autoComplete="tel-national" enterKeyHint="done" className={errs.phone ? 'bad' : ''} maxLength={10}
+                placeholder="Enter 10-digit mobile number" value={phone}
+                onKeyDown={e => e.key === 'Enter' && generate()}
+                onChange={e => { const v = e.target.value.replace(/\D/g, ''); setPhone(v); if (errs.phone) validate(name, v); }} />
+            </div>
+            <div className="err">{errs.phone}</div>
+          </div>
+
+          <button className="primary" onClick={generate} disabled={loading}>
+            {loading ? <><span className="spin" />Generating…</> : <>✨ Generate &amp; Download</>}
+          </button>
+          <button className="ghost" onClick={reset}>↺ Reset</button>
+
+          {done && (
+            <div className="done">
+              <div className="ck">✓</div>
+              <b>Your nameplate has been downloaded</b>
+              <p>{done.file}</p>
+              <button onClick={again}>⬇ Download again</button>
+            </div>
+          )}
+
+          {logoState === 'missing' &&
+            <div className="warn">⚠️ <b>logo.png</b> was not found. Put it in the same folder as index.html and open the page through a local server.</div>}
+
+          <div className="trust"><span>HD 2400×900</span><span>Gold finish</span><span>Instant PNG</span></div>
+        </section>
+        <div className="foot">© BHADENAMA</div>
+      </div>
+      {toast && <div className={'toast ' + toast.type}>{toast.msg}</div>}
+    </>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
